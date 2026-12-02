@@ -6,6 +6,7 @@ class Settings(BaseSettings):
 
     app_name: str = "Todo App"
     debug: bool = False
+    database_url: str = "sqlite+aiosqlite:///./todo.db"
 
 
 settings = Settings()
