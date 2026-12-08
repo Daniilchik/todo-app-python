@@ -48,3 +48,8 @@ class TaskPage(BaseModel):
     total: int
     limit: int
     offset: int
+
+
+class TaskEstimate(BaseModel):
+    estimated_minutes: float | None
+    based_on_tasks: int

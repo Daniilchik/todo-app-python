@@ -8,10 +8,12 @@ from app.schemas.task import (
     SortField,
     SortOrder,
     TaskCreate,
+    TaskEstimate,
     TaskPage,
     TaskRead,
     TaskStatusUpdate,
 )
+from app.services import estimate as estimate_service
 from app.services import tasks as task_service
 
 router = APIRouter(prefix="/tasks", tags=["tasks"])
@@ -44,6 +46,12 @@ async def list_tasks(
 @router.get("/{task_id}", response_model=TaskRead)
 async def get_task(task_id: int, user: CurrentUser, session: SessionDep):
     return await task_service.get_task(session, user.id, task_id)
+
+
+@router.get("/{task_id}/estimate", response_model=TaskEstimate)
+async def estimate_task(task_id: int, user: CurrentUser, session: SessionDep):
+    task = await task_service.get_task(session, user.id, task_id)
+    return await estimate_service.estimate_task(session, task)
 
 
 @router.put("/{task_id}", response_model=TaskRead)
