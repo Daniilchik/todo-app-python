@@ -18,6 +18,17 @@ class SortOrder(StrEnum):
 
 
 class TaskCreate(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "title": "Buy milk",
+                "description": "Two bottles",
+                "priority": 2,
+                "due_date": "2027-01-15T18:00:00Z",
+            }
+        }
+    )
+
     title: str = Field(min_length=1, max_length=200)
     description: str | None = None
     priority: int = Field(default=2, ge=1, le=3)

@@ -18,6 +18,17 @@ Password = Annotated[
 
 
 class UserCreate(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "first_name": "Ivan",
+                "last_name": "Petrov",
+                "login": "ivan",
+                "password": "secret123",
+            }
+        }
+    )
+
     first_name: str = Field(min_length=1, max_length=50)
     last_name: str = Field(min_length=1, max_length=50)
     login: str = Field(
