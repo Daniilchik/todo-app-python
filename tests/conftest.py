@@ -29,9 +29,12 @@ async def session_factory():
 
 
 @pytest.fixture
-async def client(session_factory):
-    redis = FakeAsyncRedis(decode_responses=True)
+async def redis():
+    return FakeAsyncRedis(decode_responses=True)
 
+
+@pytest.fixture
+async def client(session_factory, redis):
     async def override_session():
         async with session_factory() as session:
             yield session

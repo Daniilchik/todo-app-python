@@ -4,6 +4,7 @@
 переменной E2E_BASE_URL. Запуск: pytest examples
 """
 
+import json
 import os
 from uuid import uuid4
 
@@ -21,6 +22,14 @@ def client():
         except httpx.ConnectError:
             pytest.skip(f"service is not running at {BASE_URL}")
         yield client
+
+
+def read_event(lines) -> dict:
+    # строки без data это пустые разделители и keepalive-комментарии
+    for line in lines:
+        if line.startswith("data:"):
+            return json.loads(line.removeprefix("data:"))
+    raise AssertionError("event stream closed")
 
 
 def test_full_scenario(client):
@@ -95,6 +104,15 @@ def test_full_scenario(client):
     # прогноз строится по уже выполненной задаче
     response = client.get(f"/tasks/{milk_id}/estimate")
     assert response.json()["based_on_tasks"] == 1
+
+    # события о задачах приходят через Redis pub/sub
+    with client.stream("GET", "/tasks/events") as stream:
+        lines = stream.iter_lines()
+        assert read_event(lines) == {"event": "connected"}
+        response = client.post("/tasks", json={"title": "Call mom"})
+        event = read_event(lines)
+        assert event["event"] == "created"
+        assert event["task_id"] == response.json()["id"]
 
     # удаление
     assert client.delete(f"/tasks/{milk_id}").status_code == 204
